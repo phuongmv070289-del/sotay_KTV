@@ -1,12 +1,14 @@
 """
 views/ban_hang.py
-Render tab "Bán hàng": Accordion khu vực → Cards gói cước.
+Render tab "Bán hàng" với 2 subfolder:
+  - Chương trình bán hàng: Accordion khu vực → Cards gói cước.
+  - Chính sách mới: Danh sách accordion xổ xuống (dạng Quy trình).
 """
 
 import streamlit as st
-from views.quy_trinh import render_section_header
+from views.quy_trinh import render_section_header, render_expander_list
 
-# ── Màu sắc theo gói ──
+# ── Màu sắc theo gói ──────────────────────────────────────────────────────────
 _C = {
     "GIGA":     {"bg": "#EFF6FF", "border": "#005DA3", "text": "#005DA3", "sub_bg": "#E8F2FF"},
     "SKY":      {"bg": "#FFF5EF", "border": "#F26F21", "text": "#C04800", "sub_bg": "#FFF0E8"},
@@ -14,19 +16,18 @@ _C = {
     "GIGA_CAM": {"bg": "#FFFBEB", "border": "#D97706", "text": "#92400E", "sub_bg": "#FFF8E0"},
 }
 
-# ── Dữ liệu gói cước ───
-# Để gọn, helper tạo item gói
+# ── Dữ liệu gói cước ─────────────────────────────────────────────────────────
 def _goi(label, net, app, box, phi_list):
     return {"label": label, "net": net, "combo_app": app, "combo_box": box, "phi": phi_list}
 
 def _phi(label, net, app, box):
     return {"label": label, "net": net, "app": app, "box": box}
 
-_PHM_SAU_300  = _phi("Phí hoà mạng trả sau",        "300K", "300K", "500K")
+_PHM_SAU_300   = _phi("Phí hoà mạng trả sau",        "300K", "300K", "500K")
 _PHM_TRUOC_300 = _phi("Phí hoà mạng trả trước ≥ 3T", "300K", "300K", "400K")
-_PHM_SAU_500  = _phi("Phí hoà mạng trả sau",        "500K", "500K", "700K")
+_PHM_SAU_500   = _phi("Phí hoà mạng trả sau",        "500K", "500K", "700K")
 _PHM_TRUOC_500 = _phi("Phí hoà mạng trả trước ≥ 3T", "500K", "500K", "600K")
-_PHM_SAU_700  = _phi("Phí hoà mạng trả sau",        "700K", "700K", "900K")
+_PHM_SAU_700   = _phi("Phí hoà mạng trả sau",        "700K", "700K", "900K")
 _PHM_TRUOC_700 = _phi("Phí hoà mạng trả trước ≥ 3T", "700K", "700K", "800K")
 
 _PHM_XA_SAU_300   = _phi("Phí hoà mạng trả sau",        "300K", "300K", "400K")
@@ -42,26 +43,26 @@ _DATA: dict[str, list[dict]] = {
             "goi": "GIGA", "icon": "🔵", "color": _C["GIGA"],
             "bang_thong": "Upload – Download 300 Mbps",
             "items": [
-                _goi("1 Modem",           "195K", "200K", "210K", [_PHM_SAU_300, _PHM_TRUOC_300]),
-                _goi("1 Modem + 1 Mesh",  "205K", "210K", "220K", [_PHM_SAU_500, _PHM_TRUOC_500]),
-                _goi("1 Modem + 2 Mesh",  "225K", "230K", "240K", [_PHM_SAU_700, _PHM_TRUOC_700]),
+                _goi("1 Modem",          "195K", "200K", "210K", [_PHM_SAU_300,  _PHM_TRUOC_300]),
+                _goi("1 Modem + 1 Mesh", "205K", "210K", "220K", [_PHM_SAU_500,  _PHM_TRUOC_500]),
+                _goi("1 Modem + 2 Mesh", "225K", "230K", "240K", [_PHM_SAU_700,  _PHM_TRUOC_700]),
             ],
         },
         {
             "goi": "SKY", "icon": "🟡", "color": _C["SKY"],
             "bang_thong": "Upload 300 Mbps – Download 1024 Mbps",
             "items": [
-                _goi("1 Modem",           "200K", "240K", "240K", [_PHM_SAU_300, _PHM_TRUOC_300]),
-                _goi("1 Modem + 1 Mesh",  "210K", "250K", "250K", [_PHM_SAU_500, _PHM_TRUOC_500]),
-                _goi("1 Modem + 2 Mesh",  "230K", "270K", "270K", [_PHM_SAU_700, _PHM_TRUOC_700]),
+                _goi("1 Modem",          "200K", "240K", "240K", [_PHM_SAU_300,  _PHM_TRUOC_300]),
+                _goi("1 Modem + 1 Mesh", "210K", "250K", "250K", [_PHM_SAU_500,  _PHM_TRUOC_500]),
+                _goi("1 Modem + 2 Mesh", "230K", "270K", "270K", [_PHM_SAU_700,  _PHM_TRUOC_700]),
             ],
         },
         {
             "goi": "META", "icon": "🟢", "color": _C["META"],
             "bang_thong": "Upload – Download 1024 Mbps",
             "items": [
-                _goi("1 Modem + 1 Mesh",  "330K", "380K", "380K", [_phi("Phí hoà mạng trả trước ≥ 3T", "500K", "500K", "600K")]),
-                _goi("1 Modem + 2 Mesh",  "350K", "400K", "400K", [_phi("Phí hoà mạng trả trước ≥ 3T", "700K", "700K", "800K")]),
+                _goi("1 Modem + 1 Mesh", "330K", "380K", "380K", [_phi("Phí hoà mạng trả trước ≥ 3T", "500K", "500K", "600K")]),
+                _goi("1 Modem + 2 Mesh", "350K", "400K", "400K", [_phi("Phí hoà mạng trả trước ≥ 3T", "700K", "700K", "800K")]),
             ],
         },
     ],
@@ -70,26 +71,26 @@ _DATA: dict[str, list[dict]] = {
             "goi": "GIGA", "icon": "🔵", "color": _C["GIGA"],
             "bang_thong": "Upload – Download 300 Mbps",
             "items": [
-                _goi("1 Modem",           "195K", "200K", "210K", [_PHM_XA_SAU_300, _PHM_XA_TRUOC_300]),
-                _goi("1 Modem + 1 Mesh",  "205K", "210K", "220K", [_PHM_XA_SAU_500, _PHM_XA_TRUOC_500]),
-                _goi("1 Modem + 2 Mesh",  "225K", "230K", "240K", [_PHM_XA_SAU_700, _PHM_XA_TRUOC_700]),
+                _goi("1 Modem",          "195K", "200K", "210K", [_PHM_XA_SAU_300,  _PHM_XA_TRUOC_300]),
+                _goi("1 Modem + 1 Mesh", "205K", "210K", "220K", [_PHM_XA_SAU_500,  _PHM_XA_TRUOC_500]),
+                _goi("1 Modem + 2 Mesh", "225K", "230K", "240K", [_PHM_XA_SAU_700,  _PHM_XA_TRUOC_700]),
             ],
         },
         {
             "goi": "SKY", "icon": "🟡", "color": _C["SKY"],
             "bang_thong": "Upload 300 Mbps – Download 1024 Mbps",
             "items": [
-                _goi("1 Modem",           "200K", "240K", "240K", [_PHM_XA_SAU_300, _PHM_XA_TRUOC_300]),
-                _goi("1 Modem + 1 Mesh",  "210K", "250K", "250K", [_PHM_XA_SAU_500, _PHM_XA_TRUOC_500]),
-                _goi("1 Modem + 2 Mesh",  "230K", "270K", "270K", [_PHM_XA_SAU_700, _PHM_XA_TRUOC_700]),
+                _goi("1 Modem",          "200K", "240K", "240K", [_PHM_XA_SAU_300,  _PHM_XA_TRUOC_300]),
+                _goi("1 Modem + 1 Mesh", "210K", "250K", "250K", [_PHM_XA_SAU_500,  _PHM_XA_TRUOC_500]),
+                _goi("1 Modem + 2 Mesh", "230K", "270K", "270K", [_PHM_XA_SAU_700,  _PHM_XA_TRUOC_700]),
             ],
         },
         {
             "goi": "META", "icon": "🟢", "color": _C["META"],
             "bang_thong": "Upload – Download 1024 Mbps",
             "items": [
-                _goi("1 Modem + 1 Mesh",  "330K", "380K", "380K", [_phi("Phí hoà mạng trả trước ≥ 3T", "500K", "500K", "500K")]),
-                _goi("1 Modem + 2 Mesh",  "350K", "400K", "400K", [_phi("Phí hoà mạng trả trước ≥ 3T", "700K", "700K", "700K")]),
+                _goi("1 Modem + 1 Mesh", "330K", "380K", "380K", [_phi("Phí hoà mạng trả trước ≥ 3T", "500K", "500K", "500K")]),
+                _goi("1 Modem + 2 Mesh", "350K", "400K", "400K", [_phi("Phí hoà mạng trả trước ≥ 3T", "700K", "700K", "700K")]),
             ],
         },
     ],
@@ -148,6 +149,9 @@ _AREA_CONFIG = [
     ("Combo Thể Thao",  "Combo Thể Thao",            None),
 ]
 
+# Dữ liệu Chính sách mới được load từ Chinh_sach_moi.xlsx (truyền vào qua csm_data).
+
+# ── CSS ───────────────────────────────────────────────────────────────────────
 _BH_CSS = """<style>
 /* ── BAN HANG CARDS — dùng CSS variables, tự thích ứng Light/Dark ── */
 
@@ -162,8 +166,6 @@ _BH_CSS = """<style>
   transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 
-/* ── Card header: nền màu gói được set inline qua Python.
-   Dark mode: dùng overlay tối bên trên để giữ tông màu nhưng tối hơn ── */
 .bh-card-header {
   padding: 16px 20px 13px;
   border-bottom: 1px solid rgba(0,0,0,0.08);
@@ -172,7 +174,6 @@ _BH_CSS = """<style>
 [data-fpt-theme="dark"] .bh-card-header {
   border-bottom-color: rgba(255,255,255,0.07) !important;
 }
-/* Overlay làm tối nền header ở dark mode mà không xóa tông màu gói */
 [data-fpt-theme="dark"] .bh-card-header::before {
   content: '';
   position: absolute;
@@ -188,7 +189,6 @@ _BH_CSS = """<style>
   font-weight: 800;
   letter-spacing: -0.3px;
   margin-bottom: 2px;
-  /* màu text được set inline qua Python — dark override bên dưới */
 }
 [data-fpt-theme="dark"] .bh-card-title {
   color: #E8ECF0 !important;
@@ -200,9 +200,7 @@ _BH_CSS = """<style>
   font-weight: 400;
   color: #6B7A8D;
 }
-[data-fpt-theme="dark"] .bh-card-bw {
-  color: #A0B0C4 !important;
-}
+[data-fpt-theme="dark"] .bh-card-bw { color: #A0B0C4 !important; }
 
 .bh-note-badge {
   display: inline-block;
@@ -222,7 +220,6 @@ _BH_CSS = """<style>
   border-color: rgba(255,176,122,0.35) !important;
 }
 
-/* ── Column header (LOẠI THIẾT BỊ / NET / COMBO APP / COMBO BOX) ── */
 .bh-col-header {
   display: flex;
   align-items: center;
@@ -250,7 +247,6 @@ _BH_CSS = """<style>
   text-align: center;
 }
 
-/* ── Item rows ── */
 .bh-item-row {
   display: flex;
   align-items: center;
@@ -260,15 +256,12 @@ _BH_CSS = """<style>
   transition: background 0.15s;
   background: var(--card-bg, #fff);
 }
-.bh-item-row:hover {
-  background: var(--bg-surface-alt, #FAFBFD) !important;
-}
+.bh-item-row:hover { background: var(--bg-surface-alt, #FAFBFD) !important; }
 .bh-item-label {
   flex: 2 1 0;
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.3;
-  /* màu set inline — dark override */
 }
 [data-fpt-theme="dark"] .bh-item-label {
   filter: brightness(1.6) saturate(0.9) !important;
@@ -279,13 +272,11 @@ _BH_CSS = """<style>
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: -0.3px;
-  /* màu set inline — dark override */
 }
 [data-fpt-theme="dark"] .bh-item-price {
   filter: brightness(1.6) saturate(0.9) !important;
 }
 
-/* ── Sub rows (Phí hoà mạng) ── */
 .bh-sub-row {
   display: flex;
   align-items: center;
@@ -295,12 +286,8 @@ _BH_CSS = """<style>
   gap: 0;
   transition: background 0.25s;
 }
-[data-fpt-theme="dark"] .bh-sub-row {
-  background: #111620 !important;
-}
-.bh-sub-row:last-child {
-  border-bottom: 2px solid var(--border-default, #EDF0F5);
-}
+[data-fpt-theme="dark"] .bh-sub-row { background: #111620 !important; }
+.bh-sub-row:last-child { border-bottom: 2px solid var(--border-default, #EDF0F5); }
 .bh-sub-label {
   flex: 2 1 0;
   font-size: 0.76rem;
@@ -315,18 +302,14 @@ _BH_CSS = """<style>
   color: var(--text-secondary, #8896A5);
   font-weight: 500;
 }
-[data-fpt-theme="dark"] .bh-sub-price {
-  color: #9BAABB !important;
-}
+[data-fpt-theme="dark"] .bh-sub-price { color: #9BAABB !important; }
 
-/* ── Separator ── */
 .bh-item-sep {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--border-default, #E8EDF5) 20%, var(--border-default, #E8EDF5) 80%, transparent);
   margin: 0 20px;
 }
 
-/* ── Sport rows ── */
 .bh-sport-row {
   display: flex;
   align-items: center;
@@ -343,9 +326,7 @@ _BH_CSS = """<style>
   font-weight: 700;
   color: var(--text-primary, #0F1827);
 }
-[data-fpt-theme="dark"] .bh-sport-label {
-  color: #E8ECF0 !important;
-}
+[data-fpt-theme="dark"] .bh-sport-label { color: #E8ECF0 !important; }
 .bh-sport-price {
   flex: 1 1 0;
   text-align: center;
@@ -353,9 +334,7 @@ _BH_CSS = """<style>
   font-weight: 800;
   letter-spacing: -0.3px;
 }
-[data-fpt-theme="dark"] .bh-sport-price {
-  filter: brightness(1.5) !important;
-}
+[data-fpt-theme="dark"] .bh-sport-price { filter: brightness(1.5) !important; }
 .bh-sport-phm {
   flex: 1 1 0;
   text-align: center;
@@ -364,7 +343,6 @@ _BH_CSS = """<style>
   font-weight: 500;
 }
 
-/* ── Global note (banner) ── */
 .bh-global-note {
   background: linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 100%);
   border: 1px solid #C4B5FD;
@@ -394,7 +372,7 @@ _BH_CSS = """<style>
 </style>"""
 
 
-# ── HTML builders ───
+# ── HTML builders ─────────────────────────────────────────────────────────────
 
 def _col_header(sport: bool = False) -> str:
     if sport:
@@ -476,7 +454,7 @@ def _render_sport_card(goi: dict) -> str:
     )
 
 
-# ── Accordion: nội dung khu vực ───
+# ── Nội dung khu vực ─────────────────────────────────────────────────────────
 
 def _render_area_content(area_key: str) -> None:
     if area_key == "Combo Thể Thao":
@@ -497,14 +475,11 @@ def _render_area_content(area_key: str) -> None:
             st.markdown(_render_goi_card(goi), unsafe_allow_html=True)
 
 
-# ── Entry point ───
+# ── Subfolder 1: Chương trình bán hàng ───────────────────────────────────────
 
-def render_ban_hang(data: list, keyword: str = "") -> None:
-    st.markdown(_BH_CSS, unsafe_allow_html=True)
-    render_section_header("💼", "Chương trình bán hàng")
-
+def _render_chuong_trinh_ban_hang() -> None:
     st.session_state.setdefault("bh_parent_open", False)
-    st.session_state.setdefault("bh_open_areas", [])
+    st.session_state.setdefault("bh_open_areas",  [])
 
     parent_open = st.session_state.bh_parent_open
     if st.button(
@@ -567,3 +542,59 @@ def render_ban_hang(data: list, keyword: str = "") -> None:
         if st.button("✕  Thu gọn tất cả", key="acc_collapse_all", use_container_width=True):
             st.session_state.bh_open_areas = []
             st.rerun()
+
+
+# ── Subfolder 2: Chính sách mới ───────────────────────────────────────────────
+
+def _render_chinh_sach_moi(csm_data: list[dict], keyword: str = "") -> None:
+    if not csm_data:
+        st.markdown(
+            "<div class='empty-state'>📋 Chưa có dữ liệu.<br>"
+            "<small style='color:#B0BBC8;'>Đặt file <b>Chinh_sach_moi.xlsx</b> vào thư mục "
+            "<code>tailieu/</code> để hiển thị nội dung.</small></div>",
+            unsafe_allow_html=True,
+        )
+        return
+    st.markdown(
+        "<p style='color:#8896A5;font-size:0.82rem;font-family:Sora,sans-serif;"
+        "margin-bottom:14px;'>"
+        "📋 Danh sách chính sách — bấm vào từng mục để xem chi tiết.</p>",
+        unsafe_allow_html=True,
+    )
+    render_expander_list(csm_data, keyword)
+
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+
+_SUBFOLDERS = {
+    "🛒  Chương trình bán hàng": "Chương trình bán hàng",
+    "📋  Chính sách mới":        "Chính sách mới",
+}
+
+
+def render_ban_hang(data: list, csm_data: list[dict], keyword: str = "") -> None:
+    st.markdown(_BH_CSS, unsafe_allow_html=True)
+    render_section_header("💼", "Bán hàng")
+
+    # ── Thanh subfolder ──
+    st.session_state.setdefault("bh_active_subfolder", "Chương trình bán hàng")
+    cols = st.columns(len(_SUBFOLDERS))
+    for col, (label, sf_key) in zip(cols, _SUBFOLDERS.items()):
+        with col:
+            if st.button(
+                label,
+                key=f"bh_sf_{sf_key}",
+                type="primary" if st.session_state.bh_active_subfolder == sf_key else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.bh_active_subfolder = sf_key
+                st.rerun()
+
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+
+    # ── Render subfolder đang chọn ──
+    active_sf = st.session_state.bh_active_subfolder
+    if active_sf == "Chương trình bán hàng":
+        _render_chuong_trinh_ban_hang()
+    elif active_sf == "Chính sách mới":
+        _render_chinh_sach_moi(csm_data, keyword)

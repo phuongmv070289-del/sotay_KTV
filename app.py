@@ -16,7 +16,10 @@ st.set_page_config(
 
 import streamlit.components.v1 as components
 from styles import inject_css, render_theme_toggle
-from data_loader import load_data, get_file_mtime
+from data_loader import (
+    load_data, get_file_mtime,
+    load_chinh_sach_moi, get_csm_mtime, get_combined_mtime,
+)
 from views.quy_trinh import render_quy_trinh, render_xu_ly_su_co
 from views.ban_hang import render_ban_hang
 from views.tai_lieu import render_tai_lieu, count_cau_hinh_files
@@ -58,10 +61,10 @@ _4XL_KW = frozenset({
 })
 
 _RENDER_MAP = {
-    "Quy trình":    lambda data, kw: render_quy_trinh(data, kw),
-    "Xử lý sự cố": lambda data, kw: render_xu_ly_su_co(data, kw),
-    "Bán hàng":     lambda data, kw: render_ban_hang(data, kw),
-    "Tài liệu":     lambda data, kw: render_tai_lieu(kw),
+    "Quy trình":    lambda data, csm, kw: render_quy_trinh(data, kw),
+    "Xử lý sự cố": lambda data, csm, kw: render_xu_ly_su_co(data, kw),
+    "Bán hàng":     lambda data, csm, kw: render_ban_hang(data, csm, kw),
+    "Tài liệu":     lambda data, csm, kw: render_tai_lieu(kw),
 }
 
 # ── Khởi tạo ─────────────────────────────────────────────────────────────────
@@ -71,14 +74,15 @@ inject_css()
 
 @st.fragment(run_every=3)
 def _watch_excel():
-    """Kiểm tra mtime file Excel mỗi 3 giây. Nếu file thay đổi → xóa cache và rerun."""
-    current_mtime = get_file_mtime()
+    """Kiểm tra mtime cả 2 file Excel mỗi 3 giây. Nếu có thay đổi → xóa cache và rerun."""
+    current_mtime = get_combined_mtime()
     if "_excel_mtime" not in st.session_state:
         st.session_state._excel_mtime = current_mtime
         return
     if current_mtime != st.session_state._excel_mtime:
         st.session_state._excel_mtime = current_mtime
         load_data.clear()
+        load_chinh_sach_moi.clear()
         st.rerun()
 
 
@@ -95,6 +99,9 @@ except ValueError as e:
 except Exception as e:
     st.error(f"❌ Lỗi đọc file SO_TAY_KTV.xlsx: {e}")
     st.stop()
+
+# Load Chính sách mới (không dừng app nếu file chưa có)
+CSM_DATA = load_chinh_sach_moi(get_csm_mtime())
 
 
 # ── Logo ─────────────────────────────────────────────────────────────────────
@@ -134,7 +141,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Script chạy trong iframe (không bị sandbox), truy cập window.parent để gắn sự kiện toggle theme.
 components.html("""
 <!DOCTYPE html><html><head>
 <style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style>
@@ -217,16 +223,25 @@ def _data_hits(folder_key: str, kw_lower: str) -> int:
     )
 
 
+def _csm_hits(kw_lower: str) -> int:
+    """Đếm số bản ghi trong CSM_DATA khớp với keyword."""
+    return sum(
+        1 for r in CSM_DATA
+        if kw_lower in r["ten"].lower() or kw_lower in r["buoc"].lower()
+    )
+
+
 def _count_hits(folder_key: str, kw_lower: str) -> int:
-    """Đếm tổng số hits (bao gồm tags tĩnh) theo folder."""
+    """Đếm tổng số hits theo folder."""
     if not kw_lower:
         return 0
-    data_count = _data_hits(folder_key, kw_lower)
+    if folder_key == "Bán hàng":
+        return _data_hits(folder_key, kw_lower) + _csm_hits(kw_lower)
     if folder_key == "Xử lý sự cố":
-        return data_count + sum(1 for s in _XU_LY_TAGS if kw_lower in s)
+        return _data_hits(folder_key, kw_lower) + sum(1 for s in _XU_LY_TAGS if kw_lower in s)
     if folder_key == "Tài liệu":
         return sum(1 for s in _TAI_LIEU_TAGS if kw_lower in s)
-    return data_count
+    return _data_hits(folder_key, kw_lower)
 
 
 def _count_total(folder_key: str) -> int:
@@ -239,6 +254,8 @@ def _count_total(folder_key: str) -> int:
         return sum(1 for r in DATA if r["folder"] == folder_key) + file_count
     if folder_key == "Tài liệu":
         return _TAN_BINH_COUNT + count_cau_hinh_files()
+    if folder_key == "Bán hàng":
+        return sum(1 for r in DATA if r["folder"] == folder_key) + len(CSM_DATA)
     return sum(1 for r in DATA if r["folder"] == folder_key)
 
 
@@ -257,6 +274,8 @@ if kw and kw != st.session_state._last_kw:
                 st.session_state.active_subfolder = "Cấu hình thiết bị"
             else:
                 st.session_state.active_subfolder = "Tài liệu tân binh"
+        if best == "Bán hàng" and _csm_hits(kw_lower) > _data_hits("Bán hàng", kw_lower):
+            st.session_state.bh_active_subfolder = "Chính sách mới"
     st.session_state._last_kw = kw
 
 if not kw:
@@ -321,7 +340,7 @@ with col_main:
     RENDER_MAP = {
         "Quy trình":    lambda: render_quy_trinh(DATA, kw),
         "Xử lý sự cố": lambda: render_xu_ly_su_co(DATA, kw),
-        "Bán hàng":     lambda: render_ban_hang(DATA, kw),
+        "Bán hàng":     lambda: render_ban_hang(DATA, CSM_DATA, kw),
         "Tài liệu":     lambda: render_tai_lieu(kw),
     }
     RENDER_MAP[active]()
