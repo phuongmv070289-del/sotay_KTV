@@ -1,0 +1,5 @@
+﻿tailieu/~$*.xlsx
+tailieu/~$*.xls
+__pycache__/
+*.pyc
+.DS_Store
