@@ -1,0 +1,29 @@
+1. cài thư viện python trong vscode:
+mở terminal: " pip install -r requirements.txt "
+
+2. Tạo dự án trên github
+--> Sau đó Vào VScode chạy Terminal: 
+git remote set-url origin https://github.com/phuongmv070289-del/sotay_KTV.git
+git push -u origin main
+(Chỉ làm một lần đầu)
+
+
+3. Đẩy những update data lên git:
+git add .
+git commit -m "Add files via upload"
+git push
+
+4.Lệnh chạy code trong VScode:
+" streamlit run app.py "
+ 
+5. Khu vực Data bán hàng
+-Phí hòa mạng: dòng 25-37
+-Cước hàng tháng: dòng 39-138
+
+6. Cập nhật data Quy trình
+- Vào folder tài liệu --> SO_TAY_KTV.
+
+7. Cập nhật data các mã lỗi
+- Vào folder tài liệu --> xu_ly_su_co --> Quy_hoach_ma_loi_FPT_Play
+web gốc, code: https://share.streamlit.io/
+web demo: http://localhost:8501/

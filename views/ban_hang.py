@@ -143,9 +143,9 @@ _AREA_CONFIG = [
     ("Xã, Vùng ven",   "Xã, Vùng ven",              None),
     ("Toàn Thành Phố", "Đặc Biệt Toàn Thành Phố",  None),
     ("Xã Đặc Biệt",    "Xã Đặc Biệt",
-     "Xã Phú Vang, Xã Phú Lộc, Xã Phú Vinh, Xã Chân Mây Lăng Cô, Xã Lộc An, "
-     "Xã Đan Điền, Xã Bình Điền, Phường Thuận An, Phường Thanh Thuỷ, "
-     "Phường Phong Quảng, Phường Phong Dinh, Phường Phú Bài"),
+     "Xã Phú Hồ, Xã Vinh Lộc, Phường Dương Nỗ, Phường Hóa Châu, Phường Mỹ Thượng, "
+     "Phường Thủy Xuân, Xã Hưng Lộc, Xã Quảng Điền, Xã Long Quảng, "
+     "Phường Hương Thủy, Xã Phú Vang, Xã Phú Lộc,Xã Lộc An,Xã Bình Điền,Phường Phú Bài,Phường Thuận An"),
     ("Combo Thể Thao",  "Combo Thể Thao",            None),
 ]
 
