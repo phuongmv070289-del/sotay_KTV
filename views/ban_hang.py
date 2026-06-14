@@ -108,7 +108,7 @@ _DATA: dict[str, list[dict]] = {
         {
             "goi": "GIGA + CAM", "icon": "📷", "color": _C["GIGA_CAM"],
             "bang_thong": "",
-            "ghi_chu": "Ưu đãi Camera cước tăng 10K sau 12T và sử dụng Camera IQ3S hoặc Play 4",
+            "ghi_chu": "Ưu đãi Camera cước tăng 10K sau 12T và sử dụng Camera IQ3S",
             "items": [
                 _goi("Giga 1 Modem Tặng CAM", "195K", "200K", "210K", [_phi("Phí hoà mạng", "300K", "300K", "400K")]),
             ],

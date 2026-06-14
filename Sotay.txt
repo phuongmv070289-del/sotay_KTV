@@ -8,12 +8,12 @@ git push -u origin main
 (Chỉ làm một lần đầu)
 
 
-3. Đẩy những update data lên git:
+3. Đẩy những update data lên git khi thay đổi code:
 git add .
 git commit -m "Add files via upload"
 git push
 
-4.Lệnh chạy code trong VScode:
+4.Lệnh chạy code trong VScode demo:
 " streamlit run app.py "
  
 5. Khu vực Data bán hàng
